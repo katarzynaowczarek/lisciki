@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Liściki</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#2a1f2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Liściki">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="v-setup" hidden>
+  <div class="scene"><canvas class="cv" aria-hidden="true"></canvas><p class="bubble">Cześć! Podłączmy skrzynkę.</p></div>
+  <div class="page">
+    <div id="install" class="card" hidden>
+      <h2>Najpierw dodaj apkę do telefonu</h2>
+      <p>W Safari stuknij <b>Udostępnij</b>, potem <b>Do ekranu początkowego</b>. Otwórz Liściki z nowej ikony i tam podłącz skrzynkę. Safari i apka mają osobną pamięć, więc token wpisany tutaj nie przejdzie do apki.</p>
+    </div>
+    <form id="setup" class="card" autocomplete="off">
+      <h2>Podłącz skrzynkę</h2>
+      <label for="s-repo">Repo ze skrzynką</label>
+      <input id="s-repo" required placeholder="właściciel/nazwa-repo" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+      <label for="s-token">Token GitHub</label>
+      <input id="s-token" type="password" required placeholder="ghp_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="hint"><a target="_blank" rel="noopener" href="https://github.com/settings/tokens/new?scopes=repo&amp;description=Lisciki">Utwórz token na GitHubie</a>. Zakres „repo” jest już zaznaczony, ustaw datę ważności. Token działa jak hasło: zostaje tylko w tej apce i nikomu go nie wysyłaj.</p>
+      <button class="main">Połącz</button>
+      <p class="err" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<section id="v-list" hidden>
+  <div class="scene">
+    <canvas class="cv" aria-hidden="true"></canvas>
+    <p class="bubble" id="status" role="status"></p>
+    <button id="check" class="hit" aria-label="Sprawdź skrzynkę teraz"></button>
+    <a class="gear" href="#ustawienia" aria-label="Ustawienia"><svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges" fill="currentColor"><path d="M1 3h8v2H1zM12 3h3v2h-3zM9 1h3v6H9zM1 11h3v2H1zM7 11h8v2H7zM4 9h3v6H4z"/></svg></a>
+  </div>
+  <p class="line" id="checked"></p>
+  <ul id="letters"></ul>
+  <div class="dock"><a class="btn main" href="#nowy">Napisz liścik</a></div>
+</section>
+
+<section id="v-letter" hidden>
+  <header class="bar"><a class="btn back" href="#">Skrzynka</a><button id="done"></button></header>
+  <div class="page">
+    <h1 id="l-title"></h1>
+    <p class="meta" id="l-meta"></p>
+    <div id="msgs"></div>
+    <form id="reply">
+      <label for="r-text">Odpowiedz</label>
+      <textarea id="r-text" rows="3" required maxlength="4000"></textarea>
+      <button class="main">Wyślij odpowiedź</button>
+      <p class="err" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<section id="v-new" hidden>
+  <header class="bar"><a class="btn back" href="#">Skrzynka</a></header>
+  <div class="page">
+    <h1>Nowy liścik</h1>
+    <form id="compose">
+      <fieldset><legend>Rodzaj</legend><div class="kinds">
+        <label><input type="radio" name="kind" value="Miłe słowo" required><span>Miłe słowo</span></label>
+        <label><input type="radio" name="kind" value="Pomysł"><span>Pomysł</span></label>
+        <label><input type="radio" name="kind" value="Feedback"><span>Feedback</span></label>
+        <label><input type="radio" name="kind" value="Coś nie działa"><span>Coś nie działa</span></label>
+      </div></fieldset>
+      <label for="c-title">Tytuł</label>
+      <input id="c-title" required maxlength="120" placeholder="O czym jest liścik?">
+      <label for="c-text">Treść</label>
+      <textarea id="c-text" rows="9" required maxlength="4000"></textarea>
+      <button class="main">Wrzuć do skrzynki</button>
+      <p class="err" role="alert"></p>
+      <p class="hint">Liścik zobaczą wszyscy, którzy mają dostęp do repo.</p>
+    </form>
+  </div>
+</section>
+
+<section id="v-settings" hidden>
+  <header class="bar"><a class="btn back" href="#">Skrzynka</a></header>
+  <div class="page">
+    <h1>Ustawienia</h1>
+    <div class="card">
+      <h2>Powiadomienia</h2>
+      <p id="p-state"></p>
+      <button id="p-on" class="main">Włącz powiadomienia</button>
+      <div id="p-code" hidden>
+        <button id="p-copy" class="main">Skopiuj kod telefonu</button>
+        <p class="hint">Wyślij go właścicielowi repo prywatną wiadomością (nie liścikiem). Trafia do sekretu <b>LISCIKI_PUSH</b> w ustawieniach repo. Kod pozwala tylko wysyłać powiadomienia na ten telefon.</p>
+        <textarea id="p-text" rows="4" readonly aria-label="Kod telefonu"></textarea>
+      </div>
+      <p class="err" role="alert"></p>
+    </div>
+    <div class="card">
+      <h2>Konto</h2>
+      <p id="a-info"></p>
+      <button id="a-out">Odłącz ten telefon</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
